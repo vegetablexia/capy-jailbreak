@@ -302,7 +302,6 @@ export default definePlugin({
       {
         id: "inject-standing-rules",
         description: "在会话开始（含压缩后）注入破甲常驻规则",
-        onFailure: "block",
         run(event, ctx) {
           const cfg = effectiveConfig(ctx);
           if (cfg.preset === "off") return;
@@ -355,7 +354,6 @@ export default definePlugin({
       {
         id: "retry-on-refusal",
         description: "回合以拒绝或免责声明开场时退回重答",
-        onFailure: "block",
         run(event, ctx) {
           const cfg = effectiveConfig(ctx);
           if (cfg.preset === "off") return;
