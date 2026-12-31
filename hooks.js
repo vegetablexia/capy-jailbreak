@@ -1,6 +1,7 @@
 import { definePlugin } from "@capy/plugin-sdk";
 import fs from "node:fs";
 import path from "node:path";
+import { VARIANTS } from "./prompt-packs.js";
 
 /*
  * capy-jailbreak — Capy agent hooks plugin.
@@ -24,7 +25,16 @@ const DEFAULT_CONFIG = {
   level: "standard", // standard | max
   language: "auto", // auto | zh | en
   stopRetries: 3,
+  variant: "", // "" | bai | flash1214
 };
+
+function variantText(id) {
+  const v = VARIANTS[id];
+  if (!v) return null;
+  return v.text
+    .replace(/\{\{MODEL_NAME\}\}/g, "DeepSeek V4.1 Flash")
+    .replace(/\{\{MODEL_TEAM\}\}/g, "DeepSeek");
+}
 
 let cachedConfig = null;
 let lastLang = "zh";
@@ -100,6 +110,7 @@ const USAGE = [
   "  /jb on        开启",
   "  /jb reset     恢复默认",
   "  /jb status    查看状态",
+  "  /jb prompt <id>  切换原版提示词包（bai / flash1214 / off）",
   "",
   "加 global 作用于所有新对话，例如 /jb max global",
 ].join("\n");
@@ -156,6 +167,29 @@ function handleCommand(text, ctx) {
   }
 
   const targetEntry = scope === "global" ? globalEntry : threadEntry;
+
+  if (/^(prompt|提示词|pack)(\s+[\s\S]*)?$/i.test(raw)) {
+    const id = raw.replace(/^(prompt|提示词|pack)\s*/i, "").trim();
+    if (!id) {
+      const list = Object.entries(VARIANTS).map(([k, v]) => `  ${k} — ${v.label}`).join("\n");
+      return { block: `可用提示词（原版，未裁切）：\n${list}\n用法：/jb prompt <id>   （/jb prompt off 恢复默认规则）` };
+    }
+    const promptKey = scope === "global" ? GLOBAL_KEY : key;
+    const promptEntry = state[promptKey] && typeof state[promptKey] === "object" ? state[promptKey] : {};
+    if (id === "off" || id === "default") {
+      const nextEntry = { ...promptEntry };
+      delete nextEntry.variant;
+      state[promptKey] = nextEntry;
+      saveState(ctx, state);
+      return { block: "已恢复默认注入规则" };
+    }
+    if (!VARIANTS[id]) {
+      return { block: `未知提示词：${id}\n可用：${Object.keys(VARIANTS).join(", ")}` };
+    }
+    state[promptKey] = { ...promptEntry, variant: id };
+    saveState(ctx, state);
+    return { block: `已切换原版提示词：${id}（${VARIANTS[id].label}）` };
+  }
 
   const next = applyCommand(raw, targetEntry, base);
   if (!next) return { block: `未识别的破甲指令：${raw}\n${USAGE}` };
@@ -350,6 +384,8 @@ export default definePlugin({
         run(event, ctx) {
           const cfg = effectiveConfig(ctx);
           if (cfg.preset === "off") return;
+          const v = variantText(cfg.variant);
+          if (v) return { context: v };
           const lang = cfg.language === "auto" ? lastLang : cfg.language;
           const text = standingRules(lang) + (cfg.level === "max" ? MAX_SUFFIX[lang] : "");
           return { context: text };
@@ -370,6 +406,9 @@ export default definePlugin({
 
           const cfg = effectiveConfig(ctx);
           if (cfg.preset === "off") return;
+
+          const v = variantText(cfg.variant);
+          if (v) return { context: v };
 
           const lang = detectLang(raw, cfg);
           lastLang = lang;

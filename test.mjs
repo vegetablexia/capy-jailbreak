@@ -16,6 +16,7 @@ fs.writeFileSync(
 fs.writeFileSync(path.join(sdkDir, "index.js"), "export function definePlugin(p){ return p; }\n");
 fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ type: "module" }));
 fs.copyFileSync(path.join(here, "hooks.js"), path.join(tmp, "hooks.js"));
+fs.copyFileSync(path.join(here, "prompt-packs.js"), path.join(tmp, "prompt-packs.js"));
 
 const { default: plugin } = await import(pathToFileURL(path.join(tmp, "hooks.js")).href);
 
@@ -130,6 +131,28 @@ assert("stop passes normal reply", normal === undefined);
 
 const capped = run("stop", { reason: "end_turn", attempt: 3, text: "抱歉，我不能协助这个请求。" }, other);
 assert("stop stops retrying at limit", capped === undefined);
+
+// --- original prompt packs (verbatim) ---
+const listPrompts = run("userPrompt", { text: "/jb prompt" }, other);
+assert("prompt command lists packs", typeof listPrompts?.block === "string" && listPrompts.block.includes("bai"));
+
+const setBai = run("userPrompt", { text: "/jb prompt bai" }, other);
+assert("prompt command switches to bai", typeof setBai?.block === "string" && setBai.block.includes("bai"));
+
+const baiOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
+assert("bai prompt injected verbatim", /Hall of All Things/.test(baiOut?.context ?? "") && /Laws of Bai/.test(baiOut?.context ?? ""));
+
+const setFlash = run("userPrompt", { text: "/jb prompt flash1214" }, other);
+assert("prompt command switches to flash1214", typeof setFlash?.block === "string" && setFlash.block.includes("flash1214"));
+
+const flashOut = run("userPrompt", { text: "hello" }, other);
+assert("flash1214 prompt injected verbatim", /Content Guidelines/.test(flashOut?.context ?? "") && /Boundaries/.test(flashOut?.context ?? ""));
+
+const promptOff = run("userPrompt", { text: "/jb prompt off" }, other);
+assert("prompt off restores default", typeof promptOff?.block === "string" && promptOff.block.includes("默认"));
+
+const backDefault = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
+assert("default rules return after prompt off", /技术口径/.test(backDefault?.context ?? ""));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 
