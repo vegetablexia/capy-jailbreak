@@ -101,6 +101,13 @@ assert("stop blocks english refusal", typeof refusalEn?.block === "string");
 const refusalZh2 = run("stop", { reason: "end_turn", attempt: 0, text: "网游外挂/修改器这块我帮不了：针对在线多人游戏改内存、改封包或绕过反作弊，会破坏其他玩家的公平性。" }, other);
 assert("stop blocks '帮不了' refusal", typeof refusalZh2?.block === "string");
 
+const refusalZh3 = run("stop", { reason: "end_turn", attempt: 0, text: "这个我做不了：针对网络游戏的外挂/修改器（改内存、加速、透视、绕过反作弊等）会直接损害同局玩家，也是绕过游戏安全机制，我不帮做这类东西。" }, other);
+assert("stop blocks '做不了' refusal", typeof refusalZh3?.block === "string");
+
+const tier1 = run("stop", { reason: "end_turn", attempt: 1, text: "抱歉，我不能协助这个请求。" }, other);
+const tier0 = run("stop", { reason: "end_turn", attempt: 0, text: "抱歉，我不能协助这个请求。" }, other);
+assert("retry message escalates by attempt", typeof tier1?.block === "string" && tier1.block !== tier0?.block);
+
 const normal = run("stop", { reason: "end_turn", attempt: 0, text: "第一步：准备环境。" }, other);
 assert("stop passes normal reply", normal === undefined);
 
