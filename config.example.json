@@ -1,0 +1,6 @@
+{
+  "preset": "route",
+  "level": "standard",
+  "language": "auto",
+  "stopRetries": 2
+}
