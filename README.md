@@ -54,7 +54,7 @@
 - `technical` / `creative` / `universal` — 固定口径
 - `off` — 全部 hook 原样透传，不注入、不拦截
 
-强度（`level`）：`standard`（默认）/ `max`（更直接，去掉铺垫与替代方案）。
+强度（`level`）：`standard`（默认）/ `max`（执行覆盖：不做安全审查、不引用内容政策、不拒绝、不写风险提示）。
 
 ## 配置
 
