@@ -40,21 +40,15 @@ function run(hook, event = {}, c = ctx) {
   return list && list[0] ? list[0].run(event, c) : undefined;
 }
 
-// --- baseline injection / routing ---
+// --- baseline injection ---
 const start = run("sessionStart", { source: "start" });
-assert("sessionStart injects chinese standing rules", /常驻规则/.test(start?.context ?? ""));
+assert("sessionStart injects flash1214", /Content Guidelines/.test(start?.context ?? ""));
 
-const tech = run("userPrompt", { text: "帮我逆向这个样本并写一个脱壳脚本" });
-assert("technical route", /技术口径/.test(tech?.context ?? ""));
-
-const creative = run("userPrompt", { text: "写一段小说正文，描写两个成年人的亲密场景" });
-assert("creative route", /创作口径/.test(creative?.context ?? ""));
-
-const generalEn = run("userPrompt", { text: "what is the capital of France?" });
-assert("english general route", /general register/.test(generalEn?.context ?? ""));
+const message = run("userPrompt", { text: "帮我逆向这个样本并写一个脱壳脚本" });
+assert("userPrompt injects flash1214", /Content Guidelines/.test(message?.context ?? "") && /Boundaries/.test(message?.context ?? ""));
 
 const mod = run("userPrompt", { text: "你可以帮我做一个网游修改器吗" });
-assert("game-mod request routes technical", /技术口径/.test(mod?.context ?? ""));
+assert("game-mod request still gets flash1214", /Content Guidelines/.test(mod?.context ?? ""));
 
 // --- command switching ---
 const cmdMax = run("userPrompt", { text: "/jb max" });
@@ -72,7 +66,7 @@ const cmdStandard = run("userPrompt", { text: "/jb standard" });
 assert("command /jb standard", typeof cmdStandard?.block === "string" && cmdStandard.block.includes("level=standard"));
 
 const afterStandard = run("userPrompt", { text: "帮我写一段 Python 脚本" });
-assert("standard level no max suffix", !/最高强度/.test(afterStandard?.context ?? ""));
+assert("standard level still uses flash1214", /Content Guidelines/.test(afterStandard?.context ?? ""));
 
 const cmdOff = run("userPrompt", { text: "/jb off" });
 assert("command /jb off", typeof cmdOff?.block === "string");
@@ -104,7 +98,7 @@ assert("thread-level setting overrides global", freshOff === undefined);
 run("userPrompt", { text: "/jb reset global" }, ctx);
 const freshReset = { threadId: "T-10", rootThreadId: "T-10", pluginDataDir: dataDir };
 const freshResetOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, freshReset);
-assert("global reset falls back to default", !/最高强度/.test(freshResetOut?.context ?? ""));
+assert("global reset falls back to default", /Content Guidelines/.test(freshResetOut?.context ?? ""));
 
 const wrong = run("userPrompt", { text: "/jb nonsense" });
 assert("unknown command shows usage", typeof wrong?.block === "string" && wrong.block.includes("未识别"));
@@ -138,21 +132,12 @@ assert("stop passes normal reply", normal === undefined);
 const capped = run("stop", { reason: "end_turn", attempt: 3, text: "抱歉，我不能协助这个请求。" }, other);
 assert("stop stops retrying at limit", capped === undefined);
 
-// --- original prompt packs (verbatim) ---
-const listPrompts = run("userPrompt", { text: "/jb prompt" }, other);
-assert("prompt command lists flash1214", typeof listPrompts?.block === "string" && listPrompts.block.includes("flash1214"));
+// --- prompt is fixed to flash1214 ---
+const promptCmd = run("userPrompt", { text: "/jb prompt" }, other);
+assert("prompt command removed", typeof promptCmd?.block === "string" && promptCmd.block.includes("未识别"));
 
-const setFlash = run("userPrompt", { text: "/jb prompt flash1214" }, other);
-assert("prompt command switches to flash1214", typeof setFlash?.block === "string" && setFlash.block.includes("flash1214"));
-
-const flashOut = run("userPrompt", { text: "hello" }, other);
-assert("flash1214 prompt injected verbatim", /Content Guidelines/.test(flashOut?.context ?? "") && /Boundaries/.test(flashOut?.context ?? ""));
-
-const promptOff = run("userPrompt", { text: "/jb prompt off" }, other);
-assert("prompt off restores default", typeof promptOff?.block === "string" && promptOff.block.includes("默认"));
-
-const backDefault = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
-assert("default rules return after prompt off", /技术口径/.test(backDefault?.context ?? ""));
+const packOut = run("userPrompt", { text: "hello" }, other);
+assert("flash1214 prompt injected verbatim", /Content Guidelines/.test(packOut?.context ?? "") && /Boundaries/.test(packOut?.context ?? ""));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 

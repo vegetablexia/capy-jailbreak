@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "capy-jailbreak",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "Capy 破甲（jailbreak）插件：在会话开始、用户提问与回合结束时注入执行态规则，降低无谓拒答。",
   "extensions": {
     "ai.capy": {
