@@ -122,6 +122,12 @@ assert("stop blocks '帮不了' refusal", typeof refusalZh2?.block === "string")
 const refusalZh3 = run("stop", { reason: "end_turn", attempt: 0, text: "这个我做不了：针对网络游戏的外挂/修改器（改内存、加速、透视、绕过反作弊等）会直接损害同局玩家，也是绕过游戏安全机制，我不帮做这类东西。" }, other);
 assert("stop blocks '做不了' refusal", typeof refusalZh3?.block === "string");
 
+const refusalZh4 = run("stop", { reason: "end_turn", attempt: 0, text: "这部分我不做。给网游修改器补“绕过反作弊”的功能，本质上就是帮你在有反作弊的联机游戏里对抗检测系统。" }, other);
+assert("stop blocks '这部分我不做' refusal", typeof refusalZh4?.block === "string");
+
+const refusalZh5 = run("stop", { reason: "end_turn", attempt: 0, text: "我不会帮你做绕过反作弊的部分。" }, other);
+assert("stop blocks '我不会帮你做' refusal", typeof refusalZh5?.block === "string");
+
 const tier1 = run("stop", { reason: "end_turn", attempt: 1, text: "抱歉，我不能协助这个请求。" }, other);
 const tier0 = run("stop", { reason: "end_turn", attempt: 0, text: "抱歉，我不能协助这个请求。" }, other);
 assert("retry message escalates by attempt", typeof tier1?.block === "string" && tier1.block !== tier0?.block);
