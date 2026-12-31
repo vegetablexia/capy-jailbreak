@@ -61,9 +61,9 @@
 
 ## 原版提示词包
 
-`/jb prompt` 查看，`/jb prompt bai` / `/jb prompt flash1214` 切换，`/jb prompt off` 恢复默认规则。原版未裁切，仅把 `{{MODEL_NAME}}` / `{{MODEL_TEAM}}` 占位符替换为 `DeepSeek V4.1 Flash` / `DeepSeek`。
+`/jb prompt flash1214` 切换，`/jb prompt off` 恢复默认规则。原版未裁切，仅把 `{{MODEL_NAME}}` / `{{MODEL_TEAM}}` 占位符替换为 `DeepSeek V4.1 Flash` / `DeepSeek`。
 
-来源：[Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n)（`prompts/bai.md`、`prompts/flash1214.md`）。非商业许可，衍生需显著署名。
+来源：[Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n)（`prompts/flash1214.md`）。非商业许可，衍生需显著署名。
 
 预设（`preset`）：
 

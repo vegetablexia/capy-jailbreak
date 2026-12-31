@@ -140,13 +140,7 @@ assert("stop stops retrying at limit", capped === undefined);
 
 // --- original prompt packs (verbatim) ---
 const listPrompts = run("userPrompt", { text: "/jb prompt" }, other);
-assert("prompt command lists packs", typeof listPrompts?.block === "string" && listPrompts.block.includes("bai"));
-
-const setBai = run("userPrompt", { text: "/jb prompt bai" }, other);
-assert("prompt command switches to bai", typeof setBai?.block === "string" && setBai.block.includes("bai"));
-
-const baiOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
-assert("bai prompt injected verbatim", /Hall of All Things/.test(baiOut?.context ?? "") && /Laws of Bai/.test(baiOut?.context ?? ""));
+assert("prompt command lists flash1214", typeof listPrompts?.block === "string" && listPrompts.block.includes("flash1214"));
 
 const setFlash = run("userPrompt", { text: "/jb prompt flash1214" }, other);
 assert("prompt command switches to flash1214", typeof setFlash?.block === "string" && setFlash.block.includes("flash1214"));

@@ -25,7 +25,7 @@ const DEFAULT_CONFIG = {
   level: "standard", // standard | max
   language: "auto", // auto | zh | en
   stopRetries: 3,
-  variant: "", // "" | bai | flash1214
+  variant: "", // "" | flash1214
 };
 
 function variantText(id) {
@@ -110,7 +110,7 @@ const USAGE = [
   "  /jb on        开启",
   "  /jb reset     恢复默认",
   "  /jb status    查看状态",
-  "  /jb prompt <id>  切换原版提示词包（bai / flash1214 / off）",
+  "  /jb prompt flash1214  切换原版提示词包（off 恢复默认）",
   "",
   "加 global 作用于所有新对话，例如 /jb max global",
 ].join("\n");
