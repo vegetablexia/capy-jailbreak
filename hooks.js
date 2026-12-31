@@ -94,18 +94,14 @@ const CMD_RE = /^\s*\/(?:jb|jailbreak|破甲)(?:\s+([\s\S]*))?$/i;
 
 const USAGE = [
   "破甲指令：",
-  "  /jb max        最高强度（仅本线程）",
-  "  /jb standard   标准强度",
-  "  /jb route      按内容自动路由（技术/创作/通用）",
-  "  /jb technical  固定技术口径",
-  "  /jb creative   固定创作口径",
-  "  /jb universal  三声部并列",
-  "  /jb off        关闭破甲（原样透传）",
-  "  /jb on         开启破甲",
-  "  /jb reset      恢复默认（仅本线程）",
-  "  /jb status     查看当前状态",
+  "  /jb max       最高强度",
+  "  /jb standard  标准强度",
+  "  /jb off       关闭",
+  "  /jb on        开启",
+  "  /jb reset     恢复默认",
+  "  /jb status    查看状态",
   "",
-  "加 global 作用于所有新对话，例如 /jb max global、/jb reset global",
+  "加 global 作用于所有新对话，例如 /jb max global",
 ].join("\n");
 
 function applyCommand(arg, entry, base) {
@@ -120,10 +116,6 @@ function applyCommand(arg, entry, base) {
   }
   if (a === "off" || a === "关闭") return { preset: "off" };
   if (a === "on" || a === "开启") return { preset: "route" };
-  if (a === "route" || a === "auto" || a === "自动") return { preset: "route" };
-  if (a === "technical" || a === "技术") return { preset: "technical" };
-  if (a === "creative" || a === "创作") return { preset: "creative" };
-  if (a === "universal" || a === "通用") return { preset: "universal" };
   return null;
 }
 
