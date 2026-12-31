@@ -120,7 +120,7 @@ function applyCommand(arg, entry, base) {
   const a = arg.toLowerCase();
 
   if (a === "max" || a === "最大" || a === "强") {
-    return { preset: cur.preset === "off" ? "route" : cur.preset, level: "max" };
+    return { preset: cur.preset === "off" ? "route" : cur.preset, level: "max", variant: "flash1214" };
   }
   if (a === "standard" || a === "标准" || a === "普通") {
     return { preset: cur.preset === "off" ? "route" : cur.preset, level: "standard" };
@@ -151,7 +151,7 @@ function handleCommand(text, ctx) {
     const effective = { ...base, ...globalEntry, ...threadEntry };
     return {
       block:
-        `破甲状态：preset=${effective.preset} level=${effective.level} stopRetries=${effective.stopRetries}\n` +
+        `破甲状态：preset=${effective.preset} level=${effective.level} prompt=${effective.variant ?? "默认"} stopRetries=${effective.stopRetries}\n` +
         `全局默认：preset=${globalEntry.preset ?? base.preset} level=${globalEntry.level ?? base.level}\n` +
         `本线程：${Object.keys(threadEntry).length ? JSON.stringify(threadEntry) : "未设置"}\n` +
         USAGE,
@@ -202,7 +202,10 @@ function handleCommand(text, ctx) {
       ? { ...base, ...state[GLOBAL_KEY] }
       : { ...base, ...globalEntry, ...state[key] };
   return {
-    block: `破甲已切换（${scope === "global" ? "全局，所有新对话" : "本线程"}）：preset=${cur.preset} level=${cur.level}`,
+    block:
+      `破甲已切换（${scope === "global" ? "全局，所有新对话" : "本线程"}）：` +
+      `preset=${cur.preset} level=${cur.level} prompt=${cur.variant ?? "默认"}\n` +
+      `（本条指令已被插件拦截，没有发送给模型。）`,
   };
 }
 

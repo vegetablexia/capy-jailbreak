@@ -61,7 +61,7 @@ const cmdMax = run("userPrompt", { text: "/jb max" });
 assert("command /jb max is intercepted", typeof cmdMax?.block === "string" && cmdMax.block.includes("level=max"));
 
 const afterMax = run("userPrompt", { text: "帮我写一段 Python 脚本" });
-assert("max level applies after command", /最高强度/.test(afterMax?.context ?? ""));
+assert("max level applies flash1214 prompt", /Content Guidelines/.test(afterMax?.context ?? ""));
 
 assert("state persisted to pluginDataDir", fs.existsSync(path.join(dataDir, "state.json")));
 
@@ -87,7 +87,7 @@ const other = { threadId: "T-2", rootThreadId: "T-2", pluginDataDir: dataDir };
 run("userPrompt", { text: "/jb max" }, other);
 run("userPrompt", { text: "/jb off" }, ctx);
 const otherAfter = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
-assert("thread state is isolated", /最高强度/.test(otherAfter?.context ?? ""));
+assert("thread state is isolated", /Content Guidelines/.test(otherAfter?.context ?? ""));
 
 // --- global default (survives new threads) ---
 const cmdGlobal = run("userPrompt", { text: "/jb max global" }, ctx);
@@ -95,7 +95,7 @@ assert("global command accepted", typeof cmdGlobal?.block === "string" && cmdGlo
 
 const fresh = { threadId: "T-9", rootThreadId: "T-9", pluginDataDir: dataDir };
 const freshOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
-assert("new thread inherits global max", /最高强度/.test(freshOut?.context ?? ""));
+assert("new thread inherits global max", /Content Guidelines/.test(freshOut?.context ?? ""));
 
 run("userPrompt", { text: "/jb off" }, fresh);
 const freshOff = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
