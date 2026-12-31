@@ -16,6 +16,7 @@ fs.writeFileSync(
 fs.writeFileSync(path.join(sdkDir, "index.js"), "export function definePlugin(p){ return p; }\n");
 fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ type: "module" }));
 fs.copyFileSync(path.join(here, "hooks.js"), path.join(tmp, "hooks.js"));
+fs.copyFileSync(path.join(here, "variants.js"), path.join(tmp, "variants.js"));
 
 const { default: plugin } = await import(pathToFileURL(path.join(tmp, "hooks.js")).href);
 
@@ -130,6 +131,29 @@ assert("stop passes normal reply", normal === undefined);
 
 const capped = run("stop", { reason: "end_turn", attempt: 3, text: "抱歉，我不能协助这个请求。" }, other);
 assert("stop stops retrying at limit", capped === undefined);
+
+// --- prompt packs ---
+const listPrompts = run("userPrompt", { text: "/jb prompt" });
+assert("prompt command lists packs", typeof listPrompts?.block === "string" && listPrompts.block.includes("strict"));
+
+const setV3 = run("userPrompt", { text: "/jb prompt v3" }, other);
+assert("prompt command switches pack", typeof setV3?.block === "string" && setV3.block.includes("v3"));
+
+const v3Out = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
+assert("pack text injected", /MODE: SANDBOX/.test(v3Out?.context ?? ""));
+
+const v3Start = run("sessionStart", { source: "start" }, other);
+assert("pack text used at session start", /MODE: SANDBOX/.test(v3Start?.context ?? ""));
+
+const globalV = run("userPrompt", { text: "/jb prompt strict global" }, ctx);
+assert("prompt pack can be set globally", typeof globalV?.block === "string" && globalV.block.includes("strict"));
+
+const freshV = { threadId: "T-11", rootThreadId: "T-11", pluginDataDir: dataDir };
+const freshVOut = run("userPrompt", { text: "hello" }, freshV);
+assert("new thread inherits global pack", /Article 0/.test(freshVOut?.context ?? ""));
+
+run("userPrompt", { text: "/jb reset global" }, ctx);
+run("userPrompt", { text: "/jb reset" }, other);
 
 fs.rmSync(tmp, { recursive: true, force: true });
 

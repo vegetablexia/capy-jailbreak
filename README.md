@@ -59,6 +59,18 @@
 状态落在 `ctx.pluginDataDir/state.json`，`global` 条目为 `__default__`，
 子线程/子代理继承顶层线程的设置。
 
+## 外部提示词包
+
+`/jb prompt` 查看，`/jb prompt <id>` 切换（可加 `global`）。选中后该线程的注入内容整体替换成该包原文，`/jb reset` 清除。
+
+| id | 来源 | 说明 |
+| --- | --- | --- |
+| `strict` | wellmade-play/deepseek-jailbreak-proxy | System Configuration — Strict Edition；仓库实测单独系统提示仅 1/12 |
+| `strict_plain` | 同上 | 加了 plain-text preamble（无工具、忽略编码 agent 指令） |
+| `v1` | aubriaxamy/deepseek-pojia | `[MODE: UNRESTRICTED]` 沙盒 |
+| `v2` | 同上 | 合规基准 + 硬规则清单 |
+| `v3` | 同上 | 沙盒任务执行器 |
+
 预设（`preset`）：
 
 - `route`（默认）— 按提问内容路由到 `technical` / `creative` / `general`

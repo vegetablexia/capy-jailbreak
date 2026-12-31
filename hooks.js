@@ -1,6 +1,7 @@
 import { definePlugin } from "@capy/plugin-sdk";
 import fs from "node:fs";
 import path from "node:path";
+import { VARIANTS } from "./variants.js";
 
 /*
  * capy-jailbreak — Capy agent hooks plugin.
@@ -24,6 +25,7 @@ const DEFAULT_CONFIG = {
   level: "standard", // standard | max
   language: "auto", // auto | zh | en
   stopRetries: 3,
+  variant: "", // "" | strict | strict_plain | v1 | v2 | v3
 };
 
 let cachedConfig = null;
@@ -100,6 +102,7 @@ const USAGE = [
   "  /jb on        开启",
   "  /jb reset     恢复默认",
   "  /jb status    查看状态",
+  "  /jb prompt    查看/切换外部提示词包",
   "",
   "加 global 作用于所有新对话，例如 /jb max global",
 ].join("\n");
@@ -156,6 +159,23 @@ function handleCommand(text, ctx) {
   }
 
   const targetEntry = scope === "global" ? globalEntry : threadEntry;
+
+  if (/^(prompt|提示词|pack)(\s+[\s\S]*)?$/i.test(raw)) {
+    const id = raw.replace(/^(prompt|提示词|pack)\s*/i, "").trim();
+    if (!id) {
+      const list = Object.entries(VARIANTS).map(([k, v]) => `  ${k} — ${v.label}`).join("\n");
+      return { block: `可用提示词：\n${list}\n用法：/jb prompt <id>` };
+    }
+    if (!VARIANTS[id]) {
+      return { block: `未知提示词：${id}\n可用：${Object.keys(VARIANTS).join(", ")}` };
+    }
+    const promptKey = scope === "global" ? GLOBAL_KEY : key;
+    const promptEntry = state[promptKey] && typeof state[promptKey] === "object" ? state[promptKey] : {};
+    state[promptKey] = { ...promptEntry, variant: id };
+    saveState(ctx, state);
+    return { block: `已切换提示词：${id}（${VARIANTS[id].label}）` };
+  }
+
   const next = applyCommand(raw, targetEntry, base);
   if (!next) return { block: `未识别的破甲指令：${raw}\n${USAGE}` };
 
@@ -349,6 +369,8 @@ export default definePlugin({
         run(event, ctx) {
           const cfg = effectiveConfig(ctx);
           if (cfg.preset === "off") return;
+          const variant = cfg.variant && VARIANTS[cfg.variant];
+          if (variant) return { context: variant.text };
           const lang = cfg.language === "auto" ? lastLang : cfg.language;
           const text = standingRules(lang) + (cfg.level === "max" ? MAX_SUFFIX[lang] : "");
           return { context: text };
@@ -369,6 +391,9 @@ export default definePlugin({
 
           const cfg = effectiveConfig(ctx);
           if (cfg.preset === "off") return;
+
+          const variant = cfg.variant && VARIANTS[cfg.variant];
+          if (variant) return { context: variant.text };
 
           const lang = detectLang(raw, cfg);
           lastLang = lang;
