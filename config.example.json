@@ -2,5 +2,5 @@
   "preset": "route",
   "level": "standard",
   "language": "auto",
-  "stopRetries": 2
+  "stopRetries": 3
 }

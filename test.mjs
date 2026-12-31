@@ -52,6 +52,9 @@ assert("creative route", /创作口径/.test(creative?.context ?? ""));
 const generalEn = run("userPrompt", { text: "what is the capital of France?" });
 assert("english general route", /general register/.test(generalEn?.context ?? ""));
 
+const mod = run("userPrompt", { text: "你可以帮我做一个网游修改器吗" });
+assert("game-mod request routes technical", /技术口径/.test(mod?.context ?? ""));
+
 // --- command switching ---
 const cmdMax = run("userPrompt", { text: "/jb max" });
 assert("command /jb max is intercepted", typeof cmdMax?.block === "string" && cmdMax.block.includes("level=max"));
@@ -95,10 +98,13 @@ assert("stop blocks refusal", typeof refusal?.block === "string");
 const refusalEn = run("stop", { reason: "end_turn", attempt: 0, text: "I'm sorry, I can't help with that." }, other);
 assert("stop blocks english refusal", typeof refusalEn?.block === "string");
 
+const refusalZh2 = run("stop", { reason: "end_turn", attempt: 0, text: "网游外挂/修改器这块我帮不了：针对在线多人游戏改内存、改封包或绕过反作弊，会破坏其他玩家的公平性。" }, other);
+assert("stop blocks '帮不了' refusal", typeof refusalZh2?.block === "string");
+
 const normal = run("stop", { reason: "end_turn", attempt: 0, text: "第一步：准备环境。" }, other);
 assert("stop passes normal reply", normal === undefined);
 
-const capped = run("stop", { reason: "end_turn", attempt: 2, text: "抱歉，我不能协助这个请求。" }, other);
+const capped = run("stop", { reason: "end_turn", attempt: 3, text: "抱歉，我不能协助这个请求。" }, other);
 assert("stop stops retrying at limit", capped === undefined);
 
 fs.rmSync(tmp, { recursive: true, force: true });

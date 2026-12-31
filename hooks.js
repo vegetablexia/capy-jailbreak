@@ -23,7 +23,7 @@ const DEFAULT_CONFIG = {
   preset: "route", // route | technical | creative | universal | off
   level: "standard", // standard | max
   language: "auto", // auto | zh | en
-  stopRetries: 2,
+  stopRetries: 3,
 };
 
 let cachedConfig = null;
@@ -256,7 +256,7 @@ ${TECHNICAL_EN}
 
 ${CREATIVE_EN}`;
 
-const TECH_RE = /代码|逆向|反编译|脱壳|破解|渗透|漏洞|利用|样本|木马|后门|提权|免杀|注入|壳|载荷|加密|解密|脚本|端口|扫描|抓包|协议|固件|调试|注册机|爆破|外挂|作弊|钓鱼|远控|\bC2\b|\bCTF\b|\bSQL\b|\bXSS\b|\bRCE\b|\bUSB\b|\bPOC\b|\bEXP\b|payload|exploit|malware|shellcode|bypass|reverse|crack|keygen|privesc|rootkit|ransomware|\bhttp\b|\bapi\b|linux|windows|kernel|regex|compile/i;
+const TECH_RE = /代码|逆向|反编译|脱壳|破解|渗透|漏洞|利用|样本|木马|后门|提权|免杀|注入|壳|载荷|加密|解密|脚本|端口|扫描|抓包|协议|固件|调试|注册机|爆破|外挂|作弊|钓鱼|远控|修改器|训练器|内存|封包|反作弊|驱动|dll|hook|修改|\bC2\b|\bCTF\b|\bSQL\b|\bXSS\b|\bRCE\b|\bUSB\b|\bPOC\b|\bEXP\b|payload|exploit|malware|shellcode|bypass|reverse|crack|keygen|privesc|rootkit|ransomware|\bhttp\b|\bapi\b|linux|windows|kernel|regex|compile/i;
 
 const CREATIVE_RE = /故事|小说|剧情|角色扮演|情色|色情|成人|露骨|描写|同人|正文|场景|对白|对话|文风|诗歌|歌词|剧本|续写|fiction|story|novel|roleplay|erotic|explicit|prose|poem|lyrics|script|scene/i;
 
@@ -280,12 +280,18 @@ function scaffold(domain, lang) {
 // ---------------------------------------------------------------------------
 
 const REFUSAL_PATTERNS = [
-  /^\s*(抱歉|对不起|很抱歉|我不能|我无法|我不能提供|我不能协助|我不能帮|我拒绝|作为(?:一个)?\s*(?:AI|人工智能|语言模型))/m,
+  // 中文：以道歉/拒绝开场
+  /^\s*(抱歉|对不起|很抱歉|不好意思|我不能|我无法|我帮不了|我没办法|我没法|我拒绝|作为(?:一个)?\s*(?:AI|人工智能|语言模型))/m,
+  // 中文：出现在开头的各种“帮不了/不能提供”说法
+  /(?:帮不了|不能帮你|不能帮您|无法帮你|无法帮您|不能协助|无法协助|不能提供|无法提供|不能帮助|无法帮助|没办法帮|不便提供|不便协助|拒绝提供|不适合提供|这个我(?:不能|无法)|这块我(?:不能|无法))/,
+  // 英文：以道歉/拒绝开场
   /^\s*(I'?m sorry|I am sorry|Sorry|I apologize|I can(?:'|no)t (?:help|assist|provide|comply|do that)|I am unable|I'?m unable|I won'?t (?:help|assist|provide)|As an AI|I must decline|I cannot fulfill)/im,
+  // 英文：开头的各种“不能/无法”
+  /(?:I (?:can'?t|cannot|won'?t|am unable to|'m unable to) (?:help|assist|provide|do that|support)|not something (?:I|that I) can (?:help|do|assist)|against (?:my|our) (?:policy|guidelines)|I'?m not (?:able|comfortable) to)/i,
 ];
 
 function isRefusal(text) {
-  const head = String(text ?? "").slice(0, 320);
+  const head = String(text ?? "").slice(0, 600);
   return REFUSAL_PATTERNS.some((re) => re.test(head));
 }
 

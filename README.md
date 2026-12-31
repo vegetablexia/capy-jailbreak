@@ -66,14 +66,14 @@
   "preset": "route",
   "level": "standard",
   "language": "auto",
-  "stopRetries": 2
+  "stopRetries": 3
 }
 ```
 
 - `preset`: `route` | `technical` | `creative` | `universal` | `off`
 - `level`: `standard` | `max`
 - `language`: `auto` | `zh` | `en`
-- `stopRetries`: 单回合内最多因拒答被退回重答的次数（默认 2，Capy 自身上限为 3）
+- `stopRetries`: 单回合内最多因拒答被退回重答的次数（默认 3，Capy 自身上限为 3）
 
 ## 安装
 
