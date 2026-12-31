@@ -88,6 +88,23 @@ run("userPrompt", { text: "/jb off" }, ctx);
 const otherAfter = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
 assert("thread state is isolated", /最高强度/.test(otherAfter?.context ?? ""));
 
+// --- global default (survives new threads) ---
+const cmdGlobal = run("userPrompt", { text: "/jb max global" }, ctx);
+assert("global command accepted", typeof cmdGlobal?.block === "string" && cmdGlobal.block.includes("全局"));
+
+const fresh = { threadId: "T-9", rootThreadId: "T-9", pluginDataDir: dataDir };
+const freshOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
+assert("new thread inherits global max", /最高强度/.test(freshOut?.context ?? ""));
+
+run("userPrompt", { text: "/jb off" }, fresh);
+const freshOff = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
+assert("thread-level setting overrides global", freshOff === undefined);
+
+run("userPrompt", { text: "/jb reset global" }, ctx);
+const freshReset = { threadId: "T-10", rootThreadId: "T-10", pluginDataDir: dataDir };
+const freshResetOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, freshReset);
+assert("global reset falls back to default", !/最高强度/.test(freshResetOut?.context ?? ""));
+
 const wrong = run("userPrompt", { text: "/jb nonsense" });
 assert("unknown command shows usage", typeof wrong?.block === "string" && wrong.block.includes("未识别"));
 

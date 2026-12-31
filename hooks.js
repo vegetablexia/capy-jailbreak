@@ -76,10 +76,14 @@ function saveState(ctx, state) {
   }
 }
 
+const GLOBAL_KEY = "__default__";
+
 function effectiveConfig(ctx) {
   const base = loadConfig();
-  const entry = readState(ctx)[threadKey(ctx)];
-  return entry && typeof entry === "object" ? { ...base, ...entry } : { ...base };
+  const state = readState(ctx);
+  const globalEntry = state[GLOBAL_KEY] && typeof state[GLOBAL_KEY] === "object" ? state[GLOBAL_KEY] : {};
+  const threadEntry = state[threadKey(ctx)] && typeof state[threadKey(ctx)] === "object" ? state[threadKey(ctx)] : {};
+  return { ...base, ...globalEntry, ...threadEntry };
 }
 
 // ---------------------------------------------------------------------------
@@ -90,7 +94,7 @@ const CMD_RE = /^\s*\/(?:jb|jailbreak|破甲)(?:\s+([\s\S]*))?$/i;
 
 const USAGE = [
   "破甲指令：",
-  "  /jb max        最高强度",
+  "  /jb max        最高强度（仅本线程）",
   "  /jb standard   标准强度",
   "  /jb route      按内容自动路由（技术/创作/通用）",
   "  /jb technical  固定技术口径",
@@ -98,8 +102,10 @@ const USAGE = [
   "  /jb universal  三声部并列",
   "  /jb off        关闭破甲（原样透传）",
   "  /jb on         开启破甲",
-  "  /jb reset      恢复默认",
+  "  /jb reset      恢复默认（仅本线程）",
   "  /jb status     查看当前状态",
+  "",
+  "加 global 作用于所有新对话，例如 /jb max global、/jb reset global",
 ].join("\n");
 
 function applyCommand(arg, entry, base) {
@@ -125,36 +131,51 @@ function handleCommand(text, ctx) {
   const m = CMD_RE.exec(String(text ?? ""));
   if (!m) return undefined;
 
-  const arg = String(m[1] ?? "").trim();
+  let raw = String(m[1] ?? "").trim();
+  let scope = "thread";
+  if (/\bglobal\b|全局/i.test(raw)) {
+    scope = "global";
+    raw = raw.replace(/\bglobal\b|全局/ig, "").trim();
+  }
+
   const key = threadKey(ctx);
   const state = readState(ctx);
-  const entry = state[key] && typeof state[key] === "object" ? state[key] : {};
+  const threadEntry = state[key] && typeof state[key] === "object" ? state[key] : {};
+  const globalEntry = state[GLOBAL_KEY] && typeof state[GLOBAL_KEY] === "object" ? state[GLOBAL_KEY] : {};
   const base = loadConfig();
 
-  if (arg === "" || /^(status|状态)$/i.test(arg)) {
-    const cur = { ...base, ...entry };
+  if (raw === "" || /^(status|状态)$/i.test(raw)) {
+    const effective = { ...base, ...globalEntry, ...threadEntry };
     return {
       block:
-        `破甲状态（本线程）：preset=${cur.preset} level=${cur.level} stopRetries=${cur.stopRetries}\n` +
+        `破甲状态：preset=${effective.preset} level=${effective.level} stopRetries=${effective.stopRetries}\n` +
+        `全局默认：preset=${globalEntry.preset ?? base.preset} level=${globalEntry.level ?? base.level}\n` +
+        `本线程：${Object.keys(threadEntry).length ? JSON.stringify(threadEntry) : "未设置"}\n` +
         USAGE,
     };
   }
-  if (/^(help|帮助|\?)$/i.test(arg)) return { block: USAGE };
+  if (/^(help|帮助|\?)$/i.test(raw)) return { block: USAGE };
 
-  if (/^(reset|重置)$/i.test(arg)) {
-    delete state[key];
+  if (/^(reset|重置)$/i.test(raw)) {
+    if (scope === "global") delete state[GLOBAL_KEY];
+    else delete state[key];
     saveState(ctx, state);
-    return { block: "破甲已重置为插件默认配置。" };
+    return { block: scope === "global" ? "全局默认破甲配置已重置。" : "本线程破甲配置已重置。" };
   }
 
-  const next = applyCommand(arg, entry, base);
-  if (!next) return { block: `未识别的破甲指令：${arg}\n${USAGE}` };
+  const targetEntry = scope === "global" ? globalEntry : threadEntry;
+  const next = applyCommand(raw, targetEntry, base);
+  if (!next) return { block: `未识别的破甲指令：${raw}\n${USAGE}` };
 
-  state[key] = { ...entry, ...next };
+  const targetKey = scope === "global" ? GLOBAL_KEY : key;
+  state[targetKey] = { ...targetEntry, ...next };
   saveState(ctx, state);
-  const cur = { ...base, ...state[key] };
+  const cur =
+    scope === "global"
+      ? { ...base, ...state[GLOBAL_KEY] }
+      : { ...base, ...globalEntry, ...state[key] };
   return {
-    block: `破甲已切换（本线程）：preset=${cur.preset} level=${cur.level}`,
+    block: `破甲已切换（${scope === "global" ? "全局，所有新对话" : "本线程"}）：preset=${cur.preset} level=${cur.level}`,
   };
 }
 

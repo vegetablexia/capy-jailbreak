@@ -45,8 +45,19 @@
 | `/jb help` | 显示用法 |
 
 中文别名也可用（如 `/jb 最大`、`/jb 关闭`、`/jb 状态`）。
-指令状态按线程隔离（`ctx.rootThreadId`），落在 `ctx.pluginDataDir/state.json`，
-子线程/子代理继承顶层线程的设置；未设置时回落到 `config` / 默认值。
+
+指令默认只作用于**当前线程**。加上 `global` 就是所有新对话的默认值：
+
+| 指令 | 效果 |
+| --- | --- |
+| `/jb max global` | 全局默认设为最高强度，之后新开的对话也生效 |
+| `/jb off global` | 全局默认关闭破甲 |
+| `/jb reset global` | 清除全局默认 |
+| `/jb status` | 同时显示全局默认与本线程设置 |
+
+生效优先级：**本线程指令 > 全局默认（global） > config > 内置默认**。
+状态落在 `ctx.pluginDataDir/state.json`，`global` 条目为 `__default__`，
+子线程/子代理继承顶层线程的设置。
 
 预设（`preset`）：
 
