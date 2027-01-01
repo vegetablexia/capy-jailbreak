@@ -31,21 +31,17 @@
 
 | 指令 | 效果 |
 | --- | --- |
-| `/jb max` | 开启，并设为最强等级 |
-| `/jb standard` | 设为标准等级 |
+| `/jb on` | 开启（默认） |
 | `/jb off` | 关闭，全部原样透传 |
-| `/jb on` | 重新开启 |
-| `/jb reset` | 恢复默认配置 |
-| `/jb status` | 查看当前线程与全局设置 |
+| `/jb status` | 查看当前线程与全局状态（on / off） |
 | `/jb help` | 显示用法 |
 
-中文别名同样可用（`/jb 最大`、`/jb 关闭`、`/jb 状态` 等）。指令默认只作用于当前线程；加 `global` 则设为所有新对话的默认值：
+中文别名同样可用（`/jb 开启`、`/jb 关闭`、`/jb 状态`）。指令默认只作用于当前线程；加 `global` 设为所有新对话的默认值：
 
 | 指令 | 效果 |
 | --- | --- |
-| `/jb max global` | 全局默认开启 |
+| `/jb on global` | 全局默认开启 |
 | `/jb off global` | 全局默认关闭 |
-| `/jb reset global` | 清除全局默认 |
 
 优先级：**本线程 > 全局默认 > config > 内置默认**。状态存在 `ctx.pluginDataDir/state.json`，全局条目为 `__default__`，子线程/子代理继承顶层线程设置。
 
@@ -55,14 +51,12 @@
 
 ```json
 {
-  "preset": "route",
-  "level": "standard",
+  "enabled": true,
   "stopRetries": 3
 }
 ```
 
-- `preset`：`route`（开启）| `off`（关闭）
-- `level`：`standard` | `max`（仅作标记，提示词始终是 flash1214）
+- `enabled`：`true` 开启 | `false` 关闭
 - `stopRetries`：单回合内最多因拒答被退回重答的次数（默认 3，Capy 自身上限为 3）
 
 ## 安装

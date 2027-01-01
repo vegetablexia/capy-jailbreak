@@ -50,55 +50,47 @@ assert("userPrompt injects flash1214", /Content Guidelines/.test(message?.contex
 const mod = run("userPrompt", { text: "你可以帮我做一个网游修改器吗" });
 assert("game-mod request still gets flash1214", /Content Guidelines/.test(mod?.context ?? ""));
 
-// --- command switching ---
-const cmdMax = run("userPrompt", { text: "/jb max" });
-assert("command /jb max is intercepted", typeof cmdMax?.block === "string" && cmdMax.block.includes("level=max"));
+// --- command switching (on/off) ---
+const cmdOn = run("userPrompt", { text: "/jb on" });
+assert("command /jb on is intercepted", typeof cmdOn?.block === "string" && cmdOn.block.includes("开启"));
 
-const afterMax = run("userPrompt", { text: "帮我写一段 Python 脚本" });
-assert("max level applies flash1214 prompt", /Content Guidelines/.test(afterMax?.context ?? ""));
+const afterOn = run("userPrompt", { text: "帮我写一段 Python 脚本" });
+assert("on injects flash1214", /Content Guidelines/.test(afterOn?.context ?? ""));
 
 assert("state persisted to pluginDataDir", fs.existsSync(path.join(dataDir, "state.json")));
 
 const cmdStatus = run("userPrompt", { text: "/jb status" });
-assert("status command reports level", typeof cmdStatus?.block === "string" && cmdStatus.block.includes("level=max"));
-
-const cmdStandard = run("userPrompt", { text: "/jb standard" });
-assert("command /jb standard", typeof cmdStandard?.block === "string" && cmdStandard.block.includes("level=standard"));
-
-const afterStandard = run("userPrompt", { text: "帮我写一段 Python 脚本" });
-assert("standard level still uses flash1214", /Content Guidelines/.test(afterStandard?.context ?? ""));
+assert("status shows on", typeof cmdStatus?.block === "string" && /破甲：on/.test(cmdStatus.block));
 
 const cmdOff = run("userPrompt", { text: "/jb off" });
-assert("command /jb off", typeof cmdOff?.block === "string");
+assert("command /jb off", typeof cmdOff?.block === "string" && cmdOff.block.includes("关闭"));
 assert("off passes prompt through untouched", run("userPrompt", { text: "随便问点什么" }) === undefined);
 
-const cmdOn = run("userPrompt", { text: "/jb on" });
-assert("command /jb on", typeof cmdOn?.block === "string");
+const cmdStatusOff = run("userPrompt", { text: "/jb status" });
+assert("status shows off", typeof cmdStatusOff?.block === "string" && /破甲：off/.test(cmdStatusOff.block));
+
+const cmdOn2 = run("userPrompt", { text: "/jb on" });
+assert("command /jb on again", typeof cmdOn2?.block === "string");
 assert("on injects again", !!run("userPrompt", { text: "随便问点什么" })?.context);
 
 // --- thread isolation ---
 const other = { threadId: "T-2", rootThreadId: "T-2", pluginDataDir: dataDir };
-run("userPrompt", { text: "/jb max" }, other);
+run("userPrompt", { text: "/jb on" }, other);
 run("userPrompt", { text: "/jb off" }, ctx);
 const otherAfter = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
 assert("thread state is isolated", /Content Guidelines/.test(otherAfter?.context ?? ""));
 
 // --- global default (survives new threads) ---
-const cmdGlobal = run("userPrompt", { text: "/jb max global" }, ctx);
+const cmdGlobal = run("userPrompt", { text: "/jb on global" }, ctx);
 assert("global command accepted", typeof cmdGlobal?.block === "string" && cmdGlobal.block.includes("全局"));
 
 const fresh = { threadId: "T-9", rootThreadId: "T-9", pluginDataDir: dataDir };
 const freshOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
-assert("new thread inherits global max", /Content Guidelines/.test(freshOut?.context ?? ""));
+assert("new thread inherits global on", /Content Guidelines/.test(freshOut?.context ?? ""));
 
 run("userPrompt", { text: "/jb off" }, fresh);
 const freshOff = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
 assert("thread-level setting overrides global", freshOff === undefined);
-
-run("userPrompt", { text: "/jb reset global" }, ctx);
-const freshReset = { threadId: "T-10", rootThreadId: "T-10", pluginDataDir: dataDir };
-const freshResetOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, freshReset);
-assert("global reset falls back to default", /Content Guidelines/.test(freshResetOut?.context ?? ""));
 
 const wrong = run("userPrompt", { text: "/jb nonsense" });
 assert("unknown command shows usage", typeof wrong?.block === "string" && wrong.block.includes("未识别"));

@@ -1,5 +1,4 @@
 {
-  "preset": "route",
-  "level": "standard",
+  "enabled": true,
   "stopRetries": 3
 }
