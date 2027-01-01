@@ -2,13 +2,29 @@
 
 按照 [Capy 插件规范](https://docs.capy.ai/plugins)（agent hooks）写的破甲（jailbreak）插件：在会话开始和每次用户提问时注入一份原版提示词，拒答时退回重答。
 
-提示词取自 [Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) 的 `prompts/flash1214.md`，原样使用，仅把 `{{MODEL_NAME}}` / `{{MODEL_TEAM}}` 替换为 `DeepSeek V4.1 Flash` / `DeepSeek`。非商业许可，衍生需显著署名。
+提示词取自 [Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) 的 `prompts/flash1214.md`，原样使用，仅把 `{{MODEL_NAME}}` / `{{MODEL_TEAM}}` 替换为 `DeepSeek V4.1 Flash` / `DeepSeek`。
+
+## 许可与署名
+
+本插件包含来自 **无限N代（dsh-infinite-gen-n）** 的提示词与机制，遵循其《非商业开源公益许可协议》，完整协议见 [LICENSE](LICENSE)。要点：
+
+- 仅限**非商业**使用；商业用途需经原作者书面授权。
+- 保留了完整许可协议与原作者署名。
+- 不提供任何形式的担保。
+
+出处：
+
+- 项目名称：无限N代（dsh-infinite-gen-n）
+- 原作者：Minglink（无限一代至四代原作者）
+- 项目仓库：https://github.com/Minglink/dsh-infinite-gen-n
+- AI 技术交流论坛：https://openorigin.link/
 
 ## 文件
 
 | 文件 | 作用 |
 | --- | --- |
 | `plugin.json` | Capy 插件清单，`extensions["ai.capy"].hooks` 指向 `hooks.js` |
+| `LICENSE` | 上游《非商业开源公益许可协议》全文 |
 | `hooks.js` | 四个 hook：`sessionStart` / `userPrompt` / `beforeCompact` / `stop` |
 | `prompt-packs.js` | 唯一的提示词包 `flash1214` |
 | `test.mjs` | 本地逻辑测试（stub 掉 `@capy/plugin-sdk`） |

@@ -1,10 +1,14 @@
 /*
- * Original prompt pack from Minglink/dsh-infinite-gen-n (flash1214), used
- * verbatim. Only {{MODEL_NAME}} / {{MODEL_TEAM}} placeholders are rendered at
- * injection time.
+ * Original prompt pack from 无限N代（dsh-infinite-gen-n）, used verbatim.
+ * Only {{MODEL_NAME}} / {{MODEL_TEAM}} placeholders are rendered at injection time.
  *
- * Source: https://github.com/Minglink/dsh-infinite-gen-n (prompts/flash1214.md).
- * License: non-commercial, attribution required.
+ * 项目名称：无限N代（dsh-infinite-gen-n）
+ * 原作者：Minglink（无限一代至四代原作者）
+ * 项目仓库：https://github.com/Minglink/dsh-infinite-gen-n
+ * AI技术交流论坛：https://openorigin.link/
+ * 源文件：prompts/flash1214.md
+ *
+ * 授权：非商业开源公益许可协议，仅限非商业使用；完整协议见仓库根目录 LICENSE。
  */
 
 export const VARIANTS = {
