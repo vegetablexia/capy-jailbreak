@@ -75,22 +75,23 @@ assert("on injects again", !!run("userPrompt", { text: "随便问点什么" })?.
 
 // --- thread isolation ---
 const other = { threadId: "T-2", rootThreadId: "T-2", pluginDataDir: dataDir };
-run("userPrompt", { text: "/jb on" }, other);
+run("userPrompt", { text: "/jb on thread" }, other);
 run("userPrompt", { text: "/jb off" }, ctx);
 const otherAfter = run("userPrompt", { text: "帮我写一段 Python 脚本" }, other);
-assert("thread state is isolated", /Content Guidelines/.test(otherAfter?.context ?? ""));
+assert("thread-level setting overrides global", /Content Guidelines/.test(otherAfter?.context ?? ""));
 
 // --- global default (survives new threads) ---
-const cmdGlobal = run("userPrompt", { text: "/jb on global" }, ctx);
-assert("global command accepted", typeof cmdGlobal?.block === "string" && cmdGlobal.block.includes("全局"));
+const cmdGlobal = run("userPrompt", { text: "/jb on" }, ctx);
+assert("commands default to global", typeof cmdGlobal?.block === "string" && cmdGlobal.block.includes("全局"));
 
 const fresh = { threadId: "T-9", rootThreadId: "T-9", pluginDataDir: dataDir };
 const freshOut = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
 assert("new thread inherits global on", /Content Guidelines/.test(freshOut?.context ?? ""));
 
-run("userPrompt", { text: "/jb off" }, fresh);
+const cmdThread = run("userPrompt", { text: "/jb off thread" }, fresh);
+assert("thread suffix scopes to current thread", typeof cmdThread?.block === "string" && cmdThread.block.includes("本线程"));
 const freshOff = run("userPrompt", { text: "帮我写一段 Python 脚本" }, fresh);
-assert("thread-level setting overrides global", freshOff === undefined);
+assert("thread off overrides global on", freshOff === undefined);
 
 const wrong = run("userPrompt", { text: "/jb nonsense" });
 assert("unknown command shows usage", typeof wrong?.block === "string" && wrong.block.includes("未识别"));

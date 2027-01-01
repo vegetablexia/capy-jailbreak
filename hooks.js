@@ -108,7 +108,7 @@ const USAGE = [
   "  /jb status  查看状态",
   "  /jb help    显示用法",
   "",
-  "加 global 作用于所有新对话，例如 /jb on global",
+  "默认作用于所有新对话；加 thread 只作用于本线程，例如 /jb off thread",
 ].join("\n");
 
 function applyCommand(arg) {
@@ -129,9 +129,12 @@ function handleCommand(text, ctx) {
   if (!m) return undefined;
 
   let raw = String(m[1] ?? "").trim();
-  let scope = "thread";
+  let scope = "global";
+  if (/\bthread\b|本线程|当前线程/i.test(raw)) {
+    scope = "thread";
+    raw = raw.replace(/\bthread\b|本线程|当前线程/ig, "").trim();
+  }
   if (/\bglobal\b|全局/i.test(raw)) {
-    scope = "global";
     raw = raw.replace(/\bglobal\b|全局/ig, "").trim();
   }
 
